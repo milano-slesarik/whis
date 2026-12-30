@@ -36,6 +36,19 @@ So far it's only tested on **Ubuntu 24.04** and **Python 3.12**.
      - `WHIS_LLM_MODEL`
 4. Run `whis` interactive session by running `whis` in terminal
 
+### OpenAI-compatible servers
+
+For LM Studio or LocalAI, choose `llm_provider = "compatible"` and set
+`llm_model` to the loaded model ID. Set `base_url` to the API root, such as
+`http://localhost:1234/v1` for a local LM Studio server. The SDK appends
+`/chat/completions`. The corresponding environment override is `WHIS_BASE_URL`.
+
+If the server requires authentication, set `WHIS_COMPATIBLE_API_KEY` for
+that server only. Otherwise WHIS sends a placeholder instead of using
+`OPENAI_API_KEY`. Clear the dedicated key before changing servers.
+Only use a host you trust with your prompts. For a remote service use HTTPS.
+The existing `openai` and `ollama` settings still work independently.
+
 ---
 ## Todo (business logic)
 
@@ -46,7 +59,6 @@ So far it's only tested on **Ubuntu 24.04** and **Python 3.12**.
 - API support
   - Gemini
   - Anthropic
-  - OpenAI-compatible API (LM Studio, LocalAI...)
 - dangerous commands red warning (e.g. `rm` stuff)
 - `whis` inner history - arrow up should get the latest input even after session restart
 - #### interactive configuration
