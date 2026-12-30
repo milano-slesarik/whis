@@ -1,4 +1,5 @@
 import logging
+import os
 from abc import ABC, abstractmethod
 from enum import Enum
 
@@ -24,6 +25,7 @@ logger = logging.getLogger(__name__)
 class ProviderType(Enum):
     OLLAMA = "ollama"
     OPENAI = "openai"
+    COMPATIBLE = "compatible"
     # ANTHROPIC = "anthropic"  # todo
     # GEMINI = "gemini"  # todo
 
@@ -137,7 +139,10 @@ class OpenAIProvider(LLMProvider):
         super().__init__(model)
 
         self.model = model
-        self.provider = OpenAI()
+        self.provider = self._make_client()
+
+    def _make_client(self):
+        return OpenAI()
 
     def is_available(self) -> bool:
         return OPENAI_AVAILABLE
@@ -149,6 +154,21 @@ class OpenAIProvider(LLMProvider):
             temperature=self.temp,
         )
         return response.choices[0].message.content.strip()
+
+
+@registry.register
+class CompatibleProvider(OpenAIProvider):
+    name = "compatible"
+    label = "OpenAI-compatible"
+
+    def _make_client(self):
+        base_url = (config.get_cfg_var("base_url") or "").strip()
+        if not base_url:
+            raise ValueError("Set WHIS_BASE_URL or base_url for the compatible provider.")
+        # Unauthenticated local servers still need a nonempty SDK key.
+        # Never let the SDK substitute the user's unrelated OpenAI key.
+        key = os.environ.get("WHIS_COMPATIBLE_API_KEY") or "local"
+        return OpenAI(base_url=base_url, api_key=key)
 
 
 @registry.register

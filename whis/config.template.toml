@@ -4,3 +4,8 @@
 # llm_provider = "ollama"  # ollama, openai...
 # llm_model =  "qwen2:7b"
 # llm_temp = 0.2
+
+# For a local Chat Completions server, use these instead of the settings above:
+# llm_provider = "compatible"
+# llm_model = "your-loaded-model"
+# base_url = "http://localhost:1234/v1"
